@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SkyCheck Weather App</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;600&display=swap" rel="stylesheet"/>
+
+  <style>
+
+    :root{
+      --gold:#ffd166;
+      --accent:#00b4d8;
+      --white:#e8f4fd;
+      --muted:rgba(232,244,253,0.55);
+      --card:rgba(255,255,255,0.06);
+      --border:rgba(255,255,255,0.12);
+    }
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    body{
+      min-height:100vh;
+      background:#030b1a;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:20px;
+      font-family:'DM Sans',sans-serif;
+      color:var(--white);
+    }
+
+    .card{
+      width:100%;
+      max-width:480px;
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:22px;
+      padding:30px 25px;
+      animation:up .5s ease;
+    }
+
+    @keyframes up{
+      from{
+        opacity:0;
+        transform:translateY(20px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    /* BRAND */
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      margin-bottom:24px;
+    }
+
+    .brand-icon{
+      font-size:2.4rem;
+    }
+
+    .brand-name{
+      font-family:'Bebas Neue',sans-serif;
+      font-size:2rem;
+      letter-spacing:4px;
+      color:var(--gold);
+      line-height:1;
+    }
+
+    .brand-sub{
+      font-size:.75rem;
+      color:var(--muted);
+      margin-top:4px;
+    }
+
+    /* SEARCH */
+
+    .search-box{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      background:rgba(255,255,255,.07);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:4px 4px 4px 14px;
+      margin-bottom:20px;
+    }
+
+    .search-box input{
+      flex:1;
+      border:none;
+      outline:none;
+      background:transparent;
+      color:white;
+      font-size:.92rem;
+      font-family:'DM Sans',sans-serif;
+      padding:10px 0;
+    }
+
+    .search-box input::placeholder{
+      color:var(--muted);
+    }
+
+    .search-box button{
+      border:none;
+      background:var(--accent);
+      color:black;
+      border-radius:10px;
+      padding:10px 18px;
+      font-weight:700;
+      cursor:pointer;
+      transition:.2s;
+    }
+
+    .search-box button:hover{
+      transform:scale(1.04);
+    }
+
+    .search-box button:active{
+      transform:scale(.96);
+    }
+
+    /* LOADER */
+
+    .loader{
+      display:none;
+      flex-direction:column;
+      align-items:center;
+      gap:14px;
+      padding:30px 0;
+      color:var(--muted);
+    }
+
+    .loader.show{
+      display:flex;
+    }
+
+    .ring{
+      width:42px;
+      height:42px;
+      border:3px solid rgba(255,255,255,.12);
+      border-top-color:var(--accent);
+      border-radius:50%;
+      animation:spin .8s linear infinite;
+    }
+
+    @keyframes spin{
+      to{
+        transform:rotate(360deg);
+      }
+    }
+
+    /* ERROR */
+
+    .err{
+      display:none;
+      background:rgba(239,71,111,.12);
+      border:1px solid rgba(239,71,111,.3);
+      border-radius:12px;
+      padding:13px 16px;
+      color:#ff8fa8;
+      text-align:center;
+      margin-bottom:16px;
+    }
+
+    .err.show{
+      display:block;
+    }
+
+    /* RESULT */
+
+    .result{
+      display:none;
+    }
+
+    .result.show{
+      display:block;
+    }
+
+    .city-row{
+      display:flex;
+      align-items:baseline;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:4px;
+    }
+
+    .city-name{
+      font-family:'Bebas Neue',sans-serif;
+      font-size:2.8rem;
+      letter-spacing:2px;
+      line-height:1;
+    }
+
+    .badge{
+      background:var(--accent);
+      color:black;
+      padding:4px 10px;
+      border-radius:20px;
+      font-size:.7rem;
+      font-weight:700;
+    }
+
+    .dt{
+      font-size:.75rem;
+      color:var(--muted);
+      margin-bottom:20px;
+    }
+
+    .main-wx{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:10px;
+    }
+
+    .temp-block{
+      display:flex;
+      align-items:flex-start;
+    }
+
+    .temp-num{
+      font-family:'Bebas Neue',sans-serif;
+      font-size:5rem;
+      line-height:1;
+      color:var(--gold);
+    }
+
+    .temp-unit{
+      font-family:'Bebas Neue',sans-serif;
+      font-size:2rem;
+      margin-top:10px;
+      color:var(--gold);
+    }
+
+    .wx-emoji{
+      font-size:4rem;
+    }
+
+    .wx-desc{
+      font-size:1rem;
+      color:var(--muted);
+      margin-bottom:15px;
+    }
+
+    /* FEELS */
+
+    .feels-bar{
+      display:flex;
+      justify-content:space-between;
+      background:rgba(255,255,255,.05);
+      padding:12px 14px;
+      border-radius:10px;
+      margin-bottom:16px;
+      color:var(--muted);
+      font-size:.85rem;
+    }
+
+    .feels-bar strong{
+      color:white;
+    }
+
+    /* MIN MAX */
+
+    .minmax{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-bottom:18px;
+    }
+
+    .mm-card{
+      border-radius:12px;
+      padding:12px 14px;
+    }
+
+    .mm-blue{
+      background:rgba(0,180,216,.1);
+      border:1px solid rgba(0,180,216,.2);
+    }
+
+    .mm-orange{
+      background:rgba(255,160,50,.1);
+      border:1px solid rgba(255,160,50,.2);
+    }
+
+    .mm-label{
+      font-size:.7rem;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+
+    .mm-val{
+      font-size:1.3rem;
+      font-weight:600;
+    }
+
+    .divider{
+      height:1px;
+      background:var(--border);
+      margin:18px 0;
+    }
+
+    /* GRID */
+
+    .grid4{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-bottom:15px;
+    }
+
+    .dbox{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:14px;
+      text-align:center;
+      transition:.2s;
+    }
+
+    .dbox:hover{
+      transform:translateY(-3px);
+    }
+
+    .dbox-icon{
+      font-size:1.5rem;
+      margin-bottom:5px;
+    }
+
+    .dbox-label{
+      font-size:.68rem;
+      color:var(--muted);
+      margin-bottom:7px;
+    }
+
+    .dbox-val{
+      font-size:1.05rem;
+      font-weight:600;
+    }
+
+    /* SUN */
+
+    .sun-row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+
+    .sun-card{
+      background:rgba(255,209,102,.07);
+      border:1px solid rgba(255,209,102,.15);
+      border-radius:14px;
+      padding:14px;
+      text-align:center;
+    }
+
+    .sun-icon{
+      font-size:1.6rem;
+      margin-bottom:5px;
+    }
+
+    .sun-label{
+      font-size:.68rem;
+      color:var(--muted);
+      margin-bottom:5px;
+    }
+
+    .sun-val{
+      color:var(--gold);
+      font-weight:600;
+    }
+
+    @media(max-width:400px){
+
+      .card{
+        padding:22px 16px;
+      }
+
+      .temp-num{
+        font-size:4rem;
+      }
+
+      .wx-emoji{
+        font-size:3rem;
+      }
+
+      .city-name{
+        font-size:2.2rem;
+      }
+
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="card">
+
+    <!-- BRAND -->
+
+    <div class="brand">
+      <div class="brand-icon">🌤️</div>
+
+      <div>
+        <div class="brand-name">SKYCHECK</div>
+        <div class="brand-sub">
+          Real-time Weather · Powered by Open-Meteo
+        </div>
+      </div>
+    </div>
+
+    <!-- SEARCH -->
+
+    <div class="search-box">
+
+      <input
+        type="text"
+        id="cityInput"
+        placeholder="Enter city name..."
+        onkeydown="if(event.key==='Enter') getWeather()"
+      >
+
+      <button onclick="getWeather()">
+        Search 🔍
+      </button>
+
+    </div>
+
+    <!-- LOADER -->
+
+    <div class="loader" id="loader">
+      <div class="ring"></div>
+      <span>Fetching weather data...</span>
+    </div>
+
+    <!-- ERROR -->
+
+    <div class="err" id="errBox"></div>
+
+    <!-- RESULT -->
+
+    <div class="result" id="result">
+
+      <div class="city-row">
+        <div class="city-name" id="cityName"></div>
+        <div class="badge" id="countryBadge"></div>
+      </div>
+
+      <div class="dt" id="dt"></div>
+
+      <div class="main-wx">
+
+        <div class="temp-block">
+          <div class="temp-num" id="tempNum"></div>
+          <div class="temp-unit">°C</div>
+        </div>
+
+        <div class="wx-emoji" id="wxEmoji"></div>
+
+      </div>
+
+      <div class="wx-desc" id="wxDesc"></div>
+
+      <div class="feels-bar">
+        <span>Feels Like</span>
+        <strong id="feelsLike"></strong>
+      </div>
+
+      <div class="minmax">
+
+        <div class="mm-card mm-blue">
+          <div class="mm-label">🌙 Min Temp</div>
+          <div class="mm-val" id="tempMin"></div>
+        </div>
+
+        <div class="mm-card mm-orange">
+          <div class="mm-label">☀️ Max Temp</div>
+          <div class="mm-val" id="tempMax"></div>
+        </div>
+
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="grid4">
+
+        <div class="dbox">
+          <div class="dbox-icon">💧</div>
+          <div class="dbox-label">Humidity</div>
+          <div class="dbox-val" id="humidity"></div>
+        </div>
+
+        <div class="dbox">
+          <div class="dbox-icon">🌬️</div>
+          <div class="dbox-label">Wind Speed</div>
+          <div class="dbox-val" id="windSpeed"></div>
+        </div>
+
+        <div class="dbox">
+          <div class="dbox-icon">👁️</div>
+          <div class="dbox-label">Visibility</div>
+          <div class="dbox-val" id="visibility"></div>
+        </div>
+
+        <div class="dbox">
+          <div class="dbox-icon">🌡️</div>
+          <div class="dbox-label">Pressure</div>
+          <div class="dbox-val" id="pressure"></div>
+        </div>
+
+      </div>
+
+      <div class="sun-row">
+
+        <div class="sun-card">
+          <div class="sun-icon">🌅</div>
+          <div class="sun-label">Sunrise</div>
+          <div class="sun-val" id="sunrise"></div>
+        </div>
+
+        <div class="sun-card">
+          <div class="sun-icon">🌇</div>
+          <div class="sun-label">Sunset</div>
+          <div class="sun-val" id="sunset"></div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+<script>
+
+  // WEATHER CODE → EMOJI
+
+  function getEmoji(code){
+
+    if(code === 0) return "☀️";
+
+    if(code <= 3) return "⛅";
+
+    if(code <= 48) return "🌫️";
+
+    if(code <= 67) return "🌧️";
+
+    if(code <= 77) return "❄️";
+
+    if(code <= 99) return "⛈️";
+
+    return "☁️";
+
+  }
+
+  // TIME FORMAT
+
+  function toTime(timeStr){
+
+    return new Date(timeStr).toLocaleTimeString("en-US",{
+      hour:"2-digit",
+      minute:"2-digit",
+      hour12:true
+    });
+
+  }
+
+  // SHORTCUT
+
+  function set(id,val){
+    document.getElementById(id).textContent = val;
+  }
+
+  // LOADER
+
+  function showLoader(v){
+    document.getElementById("loader")
+    .classList.toggle("show",v);
+  }
+
+  // RESULT
+
+  function showResult(v){
+    document.getElementById("result")
+    .classList.toggle("show",v);
+  }
+
+  // ERROR
+
+  function showErr(msg){
+
+    const b = document.getElementById("errBox");
+
+    b.textContent = "⚠️ " + msg;
+
+    b.classList.add("show");
+
+  }
+
+  function hideErr(){
+
+    document.getElementById("errBox")
+    .classList.remove("show");
+
+  }
+
+  // MAIN FUNCTION
+
+  async function getWeather(){
+
+    const city =
+    document.getElementById("cityInput")
+    .value.trim();
+
+    if(!city){
+
+      showErr("Please enter city name!");
+
+      return;
+
+    }
+
+    hideErr();
+
+    showResult(false);
+
+    showLoader(true);
+
+    try{
+
+      // STEP 1 → CITY → LAT/LON
+
+      const geoUrl =
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`;
+
+      const geoRes = await fetch(geoUrl);
+
+      const geoData = await geoRes.json();
+
+      if(!geoData.results || geoData.results.length === 0){
+
+        throw new Error("City not found!");
+
+      }
+
+      const place = geoData.results[0];
+
+      const lat = place.latitude;
+
+      const lon = place.longitude;
+
+      // STEP 2 → WEATHER DATA
+
+      const weatherUrl =
+      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`
+      + `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,pressure_msl`
+      + `&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset`
+      + `&timezone=auto`;
+
+      const res = await fetch(weatherUrl);
+
+      const d = await res.json();
+
+      // SET DATA
+
+      set("cityName",place.name);
+
+      set("countryBadge",place.country);
+
+      set(
+        "dt",
+        new Date().toLocaleDateString("en-US",{
+          weekday:"long",
+          day:"numeric",
+          month:"long",
+          year:"numeric"
+        })
+      );
+
+      set(
+        "tempNum",
+        Math.round(d.current.temperature_2m)
+      );
+
+      set(
+        "wxEmoji",
+        getEmoji(d.current.weather_code)
+      );
+
+      set(
+        "wxDesc",
+        "Live Weather"
+      );
+
+      set(
+        "feelsLike",
+        Math.round(d.current.apparent_temperature) + "°C"
+      );
+
+      set(
+        "tempMin",
+        Math.round(d.daily.temperature_2m_min[0]) + "°C"
+      );
+
+      set(
+        "tempMax",
+        Math.round(d.daily.temperature_2m_max[0]) + "°C"
+      );
+
+      set(
+        "humidity",
+        d.current.relative_humidity_2m + "%"
+      );
+
+      set(
+        "windSpeed",
+        d.current.wind_speed_10m + " km/h"
+      );
+
+      set(
+        "visibility",
+        "Good"
+      );
+
+      set(
+        "pressure",
+        d.current.pressure_msl + " hPa"
+      );
+
+      set(
+        "sunrise",
+        toTime(d.daily.sunrise[0])
+      );
+
+      set(
+        "sunset",
+        toTime(d.daily.sunset[0])
+      );
+
+      showResult(true);
+
+    }
+
+    catch(e){
+
+      showErr(e.message);
+
+    }
+
+    finally{
+
+      showLoader(false);
+
+    }
+
+  }
+
+  // AUTO FOCUS
+
+  window.onload = () => {
+
+    document.getElementById("cityInput").focus();
+
+  };
+
+</script>
+
+</body>
+        </html>
